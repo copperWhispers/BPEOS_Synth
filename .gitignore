@@ -1,0 +1,32 @@
+# Firmware build output
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+*.su
+
+# KiCad local state and automatic backups
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.bak
+*~
+_autosave-*
+~*.lck
+
+# Python and editor junk
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+*.swp
+.DS_Store
+
+#ZIP
+*.zip

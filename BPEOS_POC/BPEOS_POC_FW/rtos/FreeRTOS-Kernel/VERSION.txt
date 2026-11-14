@@ -1,0 +1,1 @@
+FreeRTOS-Kernel V11.3.1 subset (MIT), tag V11.3.1 commit 3a22924e. Files: kernel *.c, include/, portable/GCC/ARM_CM4F, portable/MemMang/heap_4.c. Refresh: make freertos
