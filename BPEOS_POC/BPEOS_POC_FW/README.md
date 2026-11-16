@@ -13,7 +13,7 @@ sudo usermod -aG uucp "$USER"        # serial port access; log out and back in
 
 ## Build, flash, watch
 ```sh
-make test          # host tests: MIDI parser 9/9, synth 22/22
+make test          # host tests: MIDI parser 9/9, synth 30/30
 make               # build/bpeos-synth.elf
 make flash         # OpenOCD via the on-board ST-LINK
 make term          # console, 115200 on /dev/ttyACM0 (quit: Ctrl-A Ctrl-X)
@@ -33,12 +33,14 @@ make ocd / make gdb   # debug, two terminals
 | Input | Does |
 |---|---|
 | Pot (PA0) | filter cutoff |
-| UP / DOWN (PC0 / PC2) | waveform: Sine, Square, Saw, Triangle |
+| UP / DOWN (PC0 / PC2) | waveform: Sine, Square, Saw, Triangle, Arp |
 | MIDI note on/off, velocity | play, up to 8 voices, oldest stolen |
 | Pitch bend | +/-2 semitones |
 | CC74 / CC71 / CC7 | cutoff / resonance (stored, filter not resonant yet) / volume |
-| Program Change | waveform (0-3, wraps) |
+| Program Change | waveform (0 sine, 1 square, 2 saw, 3 triangle, 4 arp, wraps) |
 | CC120 / CC123 | all off |
+
+Arp is a square wave. Hold one key and it loops four notes from that key: root, major third, fifth, octave (200 ms each).
 
 ## Troubleshooting
 - **`can't set config #1, error -71` in dmesg**: host-side USB problem (seen on the desktop, not the

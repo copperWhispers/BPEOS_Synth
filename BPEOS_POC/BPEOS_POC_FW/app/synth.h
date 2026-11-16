@@ -1,9 +1,10 @@
-/* Polyphonic synth engine: 4 waveforms (requirement), per-voice linear ADSR, oldest-voice stealing,
- * one-pole filter (cutoff from pots or CC 74). Portable C (host-testable). */
+/* Polyphonic synth engine: sine/square/saw/triangle plus a square-wave arpeggiator,
+ * per-voice linear ADSR, oldest-voice stealing, one-pole filter (cutoff from pots or CC 74).
+ * Portable C (host-testable). */
 #ifndef SYNTH_H
 #define SYNTH_H
 #include <stdint.h>
-typedef enum { WAVE_SINE = 0, WAVE_SQUARE, WAVE_SAW, WAVE_TRIANGLE, WAVE_COUNT } wave_t;
+typedef enum { WAVE_SINE = 0, WAVE_SQUARE, WAVE_SAW, WAVE_TRIANGLE, WAVE_ARP, WAVE_COUNT } wave_t;
 typedef struct { wave_t wave; float cutoff; float resonance; float volume; } synth_params_t;
 void synth_init(float fs);
 void synth_note_on(uint8_t note, uint8_t vel);

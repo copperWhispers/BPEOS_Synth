@@ -7,6 +7,7 @@
 #define MAX_VOICES    8u       /* APP-03 Core target; raise after measuring CPU load (RT-03) */
 #define MIX_GAIN      0.35f    /* voice-sum gain before the soft clipper (~3 voices to full scale) */
 #define DEFAULT_VOLUME 0.8f    /* master volume until CC7 changes it */
+#define ARP_STEP_MS   200u     /* each note of the 4-note arpeggio (root, +4, +7, +12) */
 
 /* Bring-up test tone, A4 = 440 Hz:
  *   0 = off

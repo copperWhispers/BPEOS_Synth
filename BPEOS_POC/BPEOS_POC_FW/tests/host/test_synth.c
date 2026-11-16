@@ -65,8 +65,58 @@ static void test_steal(void) {
   }
 }
 
+/* Sign changes over one arpeggio step. Zeros (the gap between notes) are ignored. */
+static int sign_changes(unsigned frames) {
+  int changes = 0, prev = 0, started = 0;
+  while (frames) {
+    unsigned k = frames > 64 ? 64 : frames;
+    synth_render(buf, k);
+    for (unsigned i = 0; i < k; i++) {
+      int s = buf[2 * i];
+      if (s == 0) continue;
+      if (started && ((prev < 0 && s > 0) || (prev > 0 && s < 0))) changes++;
+      prev = s; started = 1;
+    }
+    frames -= k;
+  }
+  return changes;
+}
+
+/* WAVE_ARP: square wave, four rising notes from the held key, then back to the root.
+ * Releasing the key does not restart the pattern. A plain square stays on one pitch. */
+static void test_arp(void) {
+  const float fs = 4000.0f;
+  const unsigned step = ((unsigned)fs * ARP_STEP_MS) / 1000u;
+  const synth_env_t e = { 0.0f, 0.0f, 1.0f, 500.0f };
+  synth_params_t p = { WAVE_ARP, 1.0f, 0.0f, 1.0f };
+  synth_init(fs);
+  synth_set_env(&e);
+  synth_set_params(&p);
+  CHECK(synth_wave_name(WAVE_ARP)[0] == 'A' && synth_wave_name(WAVE_ARP)[1] == 'r');
+  synth_note_on(60, 127);
+  int z[4];
+  for (int i = 0; i < 4; i++) z[i] = sign_changes(step);
+  CHECK(z[0] > 20);
+  CHECK(z[1] > z[0] && z[2] > z[1] && z[3] > z[2]);
+  CHECK(z[3] > (z[0] * 17) / 10 && z[3] < (z[0] * 23) / 10);   /* 4th note is the octave */
+  int back = sign_changes(step);
+  int diff = back > z[0] ? back - z[0] : z[0] - back;
+  CHECK(diff * 10 < z[0]);                                     /* loops to the root */
+  synth_note_off(60);
+  run(step);
+  int held = find(60);
+  CHECK(held >= 0 && info((unsigned)held).stage == ENV_RELEASE);
+  synth_init(fs);
+  synth_set_env(&e);
+  p.wave = WAVE_SQUARE;
+  synth_set_params(&p);
+  synth_note_on(60, 127);
+  int a = sign_changes(step), b = sign_changes(step);
+  CHECK(a > 20 && (a > b ? a - b : b - a) * 10 < a);
+}
+
 int main(void) {
-  test_env(); test_steal();
+  test_env(); test_steal(); test_arp();
   printf("%d/%d synth tests passed\n", runs - fails, runs);
   return fails != 0;
 }
